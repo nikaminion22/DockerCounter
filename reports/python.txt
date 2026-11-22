@@ -1,0 +1,46 @@
+$ python scripts/check.py
+Проект: counter-check-7e8506401266476f8f4b6eb6888b88ee
+$ docker container ls -aq --filter label=com.docker.compose.project=counter-check-7e8506401266476f8f4b6eb6888b88ee
+$ docker volume ls -q --filter label=com.docker.compose.project=counter-check-7e8506401266476f8f4b6eb6888b88ee
+$ docker network ls -q --filter label=com.docker.compose.project=counter-check-7e8506401266476f8f4b6eb6888b88ee
+$ docker compose --env-file .env.example -p counter-check-7e8506401266476f8f4b6eb6888b88ee -f compose.yaml build
+$ docker compose --env-file .env.example -p counter-check-7e8506401266476f8f4b6eb6888b88ee -f compose.yaml up -d --wait --wait-timeout 60
+$ docker compose --env-file .env.example -p counter-check-7e8506401266476f8f4b6eb6888b88ee -f compose.yaml port app 8000
+$ docker compose --env-file .env.example -p counter-check-7e8506401266476f8f4b6eb6888b88ee -f compose.yaml ps -q app
+$ docker inspect 7f3384d5e3c7078650f7487f30c44e28c3f5434cdcbf7cab21f25af36603ceb8
+$ docker compose --env-file .env.example -p counter-check-7e8506401266476f8f4b6eb6888b88ee -f compose.yaml exec -T app id -u
+UID=10001, read-only=True, RAM=268435456, NanoCPUs=1000000000
+GET /: HTTP 200, {"greeting": "Docker check", "count": 0, "hostname": "7f3384d5e3c7", "storage": "redis"}
+POST /increment: HTTP 200, {"greeting": "Docker check", "count": 1, "hostname": "7f3384d5e3c7", "storage": "redis"}
+POST /increment: HTTP 200, {"greeting": "Docker check", "count": 2, "hostname": "7f3384d5e3c7", "storage": "redis"}
+POST /increment: HTTP 200, {"greeting": "Docker check", "count": 3, "hostname": "7f3384d5e3c7", "storage": "redis"}
+GET /: HTTP 200, {"greeting": "Docker check", "count": 3, "hostname": "7f3384d5e3c7", "storage": "redis"}
+$ docker compose --env-file .env.example -p counter-check-7e8506401266476f8f4b6eb6888b88ee -f compose.yaml ps -q redis
+$ docker compose --env-file .env.example -p counter-check-7e8506401266476f8f4b6eb6888b88ee -f compose.yaml up -d --no-deps --force-recreate --wait --wait-timeout 60 app
+$ docker compose --env-file .env.example -p counter-check-7e8506401266476f8f4b6eb6888b88ee -f compose.yaml ps -q app
+$ docker compose --env-file .env.example -p counter-check-7e8506401266476f8f4b6eb6888b88ee -f compose.yaml ps -q redis
+$ docker compose --env-file .env.example -p counter-check-7e8506401266476f8f4b6eb6888b88ee -f compose.yaml port app 8000
+GET /: HTTP 200, {"greeting": "Docker check", "count": 3, "hostname": "e9404e867125", "storage": "redis"}
+$ docker inspect e9404e867125ad597b44761b379de0a03031e725de3d78df3ee3773653043ae4
+$ docker compose --env-file .env.example -p counter-check-7e8506401266476f8f4b6eb6888b88ee -f compose.yaml stop --timeout 10 redis
+GET /healthz: HTTP 200, {"status": "alive"}
+GET /readyz: HTTP 503, {"error": "storage_unavailable"}
+POST /increment: HTTP 503, {"error": "storage_unavailable"}
+GET /: HTTP 503, {"error": "storage_unavailable"}
+$ docker compose --env-file .env.example -p counter-check-7e8506401266476f8f4b6eb6888b88ee -f compose.yaml start --wait --wait-timeout 60 redis
+$ docker compose --env-file .env.example -p counter-check-7e8506401266476f8f4b6eb6888b88ee -f compose.yaml ps -q app
+$ docker inspect e9404e867125ad597b44761b379de0a03031e725de3d78df3ee3773653043ae4
+GET /: HTTP 200, {"greeting": "Docker check", "count": 3, "hostname": "e9404e867125", "storage": "redis"}
+POST /increment: HTTP 200, {"greeting": "Docker check", "count": 4, "hostname": "e9404e867125", "storage": "redis"}
+$ docker compose --env-file .env.example -p counter-check-7e8506401266476f8f4b6eb6888b88ee -f compose.yaml stop --timeout 15 app
+$ docker compose --env-file .env.example -p counter-check-7e8506401266476f8f4b6eb6888b88ee -f compose.yaml stop --timeout 15 redis
+$ docker inspect 2557cf1fcb6809e703c2d1e6b9b92a672df2d8c0e7eef02abbaebb2bce3a1001
+$ docker run --rm --name counter-check-7e8506401266476f8f4b6eb6888b88ee-archive --network none --mount type=volume,source=counter-check-7e8506401266476f8f4b6eb6888b88ee_counter,target=/data,readonly redis:7.4-alpine tar cpf - -C /data .
+Копия: backups\counter-check-7e8506401266476f8f4b6eb6888b88ee.tar, 6144 байт
+$ docker ps -aq --filter name=^/counter-check-7e8506401266476f8f4b6eb6888b88ee-archive$
+$ docker compose --env-file .env.example -p counter-check-7e8506401266476f8f4b6eb6888b88ee -f compose.yaml down -v --rmi local --timeout 10
+$ docker container ls -aq --filter label=com.docker.compose.project=counter-check-7e8506401266476f8f4b6eb6888b88ee
+$ docker volume ls -q --filter label=com.docker.compose.project=counter-check-7e8506401266476f8f4b6eb6888b88ee
+$ docker network ls -q --filter label=com.docker.compose.project=counter-check-7e8506401266476f8f4b6eb6888b88ee
+Все проверки пройдены. Тестовые контейнеры и volumes удалены.
+Код завершения: 0

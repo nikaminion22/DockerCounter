@@ -1,0 +1,82 @@
+$ ./scripts/check.sh
+Начало: 2026-11-22 17:29:51 +03:00
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 144B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/docker:29-cli
+#2 DONE 0.8s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/3] FROM docker.io/library/docker:29-cli@sha256:34507eb5069d8be82c95dd3b6987d4250fd5fee49b82e2509b7d7a7030740d6d
+#4 resolve docker.io/library/docker:29-cli@sha256:34507eb5069d8be82c95dd3b6987d4250fd5fee49b82e2509b7d7a7030740d6d 0.0s done
+#4 DONE 0.0s
+
+#5 [2/3] RUN apk add --no-cache python3
+#5 CACHED
+
+#6 [3/3] WORKDIR /work
+#6 CACHED
+
+#7 exporting to image
+#7 exporting layers done
+#7 exporting manifest sha256:97a72f92d92ead394d23525b67c3366536dc9c6bf83ea391bc032acf18748b43 done
+#7 exporting config sha256:a1f9ba17037d97ea0fd7ad467ce03c0fbdcb9bf4169d05e6c66193faf792b80c done
+#7 exporting attestation manifest sha256:bfe66c752e49e3b556bdede9785da875efca636a7dc0675f40f6fb7cf574d0d4 0.0s done
+#7 exporting manifest list sha256:1154a505d51c396fddad89014407da619385fc0f051e3db01573fe9ee045aae4 0.0s done
+#7 naming to docker.io/library/counter-check-1795357791-956-runner:latest done
+#7 unpacking to docker.io/library/counter-check-1795357791-956-runner:latest
+#7 unpacking to docker.io/library/counter-check-1795357791-956-runner:latest 0.2s done
+#7 DONE 0.3s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/kubvczq5l5qbrdtvzkx7azk4n
+Проект: counter-check-1795357791-956
+$ docker container ls -aq --filter label=com.docker.compose.project=counter-check-1795357791-956
+$ docker volume ls -q --filter label=com.docker.compose.project=counter-check-1795357791-956
+$ docker network ls -q --filter label=com.docker.compose.project=counter-check-1795357791-956
+$ docker compose --env-file .env.example -p counter-check-1795357791-956 -f compose.yaml build
+$ docker compose --env-file .env.example -p counter-check-1795357791-956 -f compose.yaml up -d --wait --wait-timeout 60
+$ docker network connect counter-check-1795357791-956_default counter-check-1795357791-956-runner
+$ docker compose --env-file .env.example -p counter-check-1795357791-956 -f compose.yaml ps -q app
+$ docker inspect ed0aa6bc1e6173b977214dad15aaef19f400532dcdd232b25d17ecebf1ed4fc7
+$ docker compose --env-file .env.example -p counter-check-1795357791-956 -f compose.yaml exec -T app id -u
+UID=10001, read-only=True, RAM=268435456, NanoCPUs=1000000000
+GET /: HTTP 200, {"greeting": "Docker check", "count": 0, "hostname": "ed0aa6bc1e61", "storage": "redis"}
+POST /increment: HTTP 200, {"greeting": "Docker check", "count": 1, "hostname": "ed0aa6bc1e61", "storage": "redis"}
+POST /increment: HTTP 200, {"greeting": "Docker check", "count": 2, "hostname": "ed0aa6bc1e61", "storage": "redis"}
+POST /increment: HTTP 200, {"greeting": "Docker check", "count": 3, "hostname": "ed0aa6bc1e61", "storage": "redis"}
+GET /: HTTP 200, {"greeting": "Docker check", "count": 3, "hostname": "ed0aa6bc1e61", "storage": "redis"}
+$ docker compose --env-file .env.example -p counter-check-1795357791-956 -f compose.yaml ps -q redis
+$ docker compose --env-file .env.example -p counter-check-1795357791-956 -f compose.yaml up -d --no-deps --force-recreate --wait --wait-timeout 60 app
+$ docker compose --env-file .env.example -p counter-check-1795357791-956 -f compose.yaml ps -q app
+$ docker compose --env-file .env.example -p counter-check-1795357791-956 -f compose.yaml ps -q redis
+GET /: HTTP 200, {"greeting": "Docker check", "count": 3, "hostname": "a163e46817ac", "storage": "redis"}
+$ docker inspect a163e46817ac99fee1004ea4bab1ea7d913f789e8e944f4c9351b5776628d141
+$ docker compose --env-file .env.example -p counter-check-1795357791-956 -f compose.yaml stop --timeout 10 redis
+GET /healthz: HTTP 200, {"status": "alive"}
+GET /readyz: HTTP 503, {"error": "storage_unavailable"}
+POST /increment: HTTP 503, {"error": "storage_unavailable"}
+GET /: HTTP 503, {"error": "storage_unavailable"}
+$ docker compose --env-file .env.example -p counter-check-1795357791-956 -f compose.yaml start --wait --wait-timeout 60 redis
+$ docker compose --env-file .env.example -p counter-check-1795357791-956 -f compose.yaml ps -q app
+$ docker inspect a163e46817ac99fee1004ea4bab1ea7d913f789e8e944f4c9351b5776628d141
+GET /: HTTP 200, {"greeting": "Docker check", "count": 3, "hostname": "a163e46817ac", "storage": "redis"}
+POST /increment: HTTP 200, {"greeting": "Docker check", "count": 4, "hostname": "a163e46817ac", "storage": "redis"}
+$ docker compose --env-file .env.example -p counter-check-1795357791-956 -f compose.yaml stop --timeout 15 app
+$ docker compose --env-file .env.example -p counter-check-1795357791-956 -f compose.yaml stop --timeout 15 redis
+$ docker inspect b7731f88c7a2c9d839c1ff5b640b2c9ef6236d6d1bb2ec09140e0bbbe3e5c803
+$ docker run --rm --name counter-check-1795357791-956-archive --network none --mount type=volume,source=counter-check-1795357791-956_counter,target=/data,readonly redis:7.4-alpine tar cpf - -C /data .
+Копия: /backups/counter-check-1795357791-956.tar, 6144 байт
+$ docker ps -aq --filter name=^/counter-check-1795357791-956-archive$
+$ docker network disconnect counter-check-1795357791-956_default counter-check-1795357791-956-runner
+$ docker compose --env-file .env.example -p counter-check-1795357791-956 -f compose.yaml down -v --rmi local --timeout 10
+$ docker container ls -aq --filter label=com.docker.compose.project=counter-check-1795357791-956
+$ docker volume ls -q --filter label=com.docker.compose.project=counter-check-1795357791-956
+$ docker network ls -q --filter label=com.docker.compose.project=counter-check-1795357791-956
+Все проверки пройдены. Тестовые контейнеры и volumes удалены.
+Код завершения: 0

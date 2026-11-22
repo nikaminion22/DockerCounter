@@ -1,0 +1,69 @@
+$ docker build -t counter-homework:local .
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 427B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 0.6s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 94B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 94B done
+#4 DONE 0.0s
+
+#5 [1/5] FROM docker.io/library/python:3.13-slim@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90
+#5 resolve docker.io/library/python:3.13-slim@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90 0.0s done
+#5 DONE 0.0s
+
+#6 [2/5] WORKDIR /app
+#6 CACHED
+
+#7 [4/5] RUN pip install --no-cache-dir -r requirements.txt     && groupadd --gid 10001 app     && useradd --uid 10001 --gid app --no-create-home app     && mkdir /data     && chown app:app /data
+#7 CACHED
+
+#8 [3/5] COPY app/requirements.txt .
+#8 CACHED
+
+#9 [5/5] COPY app/app.py .
+#9 CACHED
+
+#10 exporting to image
+#10 exporting layers done
+#10 exporting manifest sha256:d976308c180454700a1376d4742618626fd106683b84ad4f12a2cf472224fbdf done
+#10 exporting config sha256:ab7e6cab67f259bf6fe50a81fd82ae9686de295451ed2ff232a90d4460961ad2 done
+#10 exporting attestation manifest sha256:10418850f7059a8cb22cf08333ede5fe759b1b0fb3b8a27bd7ab1d7f7093a788 0.0s done
+#10 exporting manifest list sha256:3c4ffe88da7a02fec181bc88d5c8b37495ed0a906a4a43745565ccaa2beef9d0 0.0s done
+#10 naming to docker.io/library/counter-homework:local done
+#10 unpacking to docker.io/library/counter-homework:local done
+#10 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/83w2y4n5zpleaz9x97h5t1s8t
+$ docker run -d --name counter-four-0cf6d23016e3 -p 127.0.0.1:18084:8000 -e GREETING=Hello-from-homework counter-homework:local
+5d53c95ce5eec4df4ecb65e6f2b46256a07ef12deb0b779c1a884ca34e758f44
+$ curl --retry 10 --retry-all-errors --retry-delay 1 --retry-max-time 30 --max-time 3 -fsS http://127.0.0.1:18084/readyz
+curl: (52) Empty reply from server
+{"status": "ready", "storage": "sqlite"}
+$ curl --max-time 5 -fsS http://127.0.0.1:18084/
+{"greeting": "Hello-from-homework", "count": 0, "hostname": "5d53c95ce5ee", "storage": "sqlite"}
+$ curl --max-time 5 -fsS -X POST http://127.0.0.1:18084/increment
+{"greeting": "Hello-from-homework", "count": 1, "hostname": "5d53c95ce5ee", "storage": "sqlite"}
+$ curl --max-time 5 -fsS -X POST http://127.0.0.1:18084/increment
+{"greeting": "Hello-from-homework", "count": 2, "hostname": "5d53c95ce5ee", "storage": "sqlite"}
+$ curl --max-time 5 -fsS -X POST http://127.0.0.1:18084/increment
+{"greeting": "Hello-from-homework", "count": 3, "hostname": "5d53c95ce5ee", "storage": "sqlite"}
+$ docker logs counter-four-0cf6d23016e3
+2026-11-22 13:24:18,244 listening port=8000 storage=sqlite
+2026-11-22 13:24:19,124 http 172.17.0.1 "GET /readyz HTTP/1.1" 200 -
+2026-11-22 13:24:19,186 http 172.17.0.1 "GET / HTTP/1.1" 200 -
+2026-11-22 13:24:19,231 http 172.17.0.1 "POST /increment HTTP/1.1" 200 -
+2026-11-22 13:24:19,252 http 172.17.0.1 "POST /increment HTTP/1.1" 200 -
+2026-11-22 13:24:19,269 http 172.17.0.1 "POST /increment HTTP/1.1" 200 -
+$ docker stop counter-four-0cf6d23016e3
+counter-four-0cf6d23016e3
+$ docker rm counter-four-0cf6d23016e3
+counter-four-0cf6d23016e3

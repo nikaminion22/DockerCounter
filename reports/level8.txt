@@ -1,0 +1,199 @@
+$ HOSTPORT=18088 GREETING=Hello-from-Redis
+$ docker compose -p counter-eight up -d --build --wait --wait-timeout 60
+ Image counter-eight-app Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 575B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 427B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.13-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 94B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 94B done
+#5 DONE 0.0s
+
+#6 [1/5] FROM docker.io/library/python:3.13-slim@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90
+#6 resolve docker.io/library/python:3.13-slim@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90 0.0s done
+#6 DONE 0.0s
+
+#7 [3/5] COPY app/requirements.txt .
+#7 CACHED
+
+#8 [4/5] RUN pip install --no-cache-dir -r requirements.txt     && groupadd --gid 10001 app     && useradd --uid 10001 --gid app --no-create-home app     && mkdir /data     && chown app:app /data
+#8 CACHED
+
+#9 [2/5] WORKDIR /app
+#9 CACHED
+
+#10 [5/5] COPY app/app.py .
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 exporting manifest sha256:6ebd6d6d0a673ff9d28c1025c8056a702b73dc6098bd19a8ca0a8c3e0e4efea2 done
+#11 exporting config sha256:809507d95c36e9d222c6d10f14a46998ad5204681de50bd606cd2bad5227afc3 done
+#11 exporting attestation manifest sha256:0dd234ce2e2f60f7cae8e450a761a8537bfe380005caf3551dc032acad4666a2 0.0s done
+#11 exporting manifest list sha256:ffd387aeab7b8131b05df87d20f600ed75019d80b646b0ea1b23e607395aa7eb done
+#11 naming to docker.io/library/counter-eight-app:latest
+#11 naming to docker.io/library/counter-eight-app:latest done
+#11 unpacking to docker.io/library/counter-eight-app:latest done
+#11 DONE 0.1s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.0s
+ Image counter-eight-app Built
+ Network counter-eight_default Creating
+ Volume counter-eight_counter Creating
+ Volume counter-eight_counter Creating
+ Network counter-eight_default Creating
+ Volume counter-eight_counter Created
+ Volume counter-eight_counter Created
+ Network counter-eight_default Created
+ Network counter-eight_default Created
+ Container counter-eight-redis-1 Creating
+ Container counter-eight-redis-1 Created
+ Container counter-eight-app-1 Creating
+ Container counter-eight-app-1 Created
+ Container counter-eight-redis-1 Starting
+ Container counter-eight-redis-1 Started
+ Container counter-eight-redis-1 Waiting
+ Container counter-eight-redis-1 Healthy
+ Container counter-eight-app-1 Starting
+ Container counter-eight-app-1 Started
+ Container counter-eight-redis-1 Waiting
+ Container counter-eight-app-1 Waiting
+ Container counter-eight-redis-1 Healthy
+ Container counter-eight-app-1 Healthy
+$ curl --max-time 5 -fsS http://127.0.0.1:18088/
+{"greeting": "Hello-from-Redis", "count": 0, "hostname": "4dd4fb99e6e6", "storage": "redis"}
+$ curl --max-time 5 -fsS -X POST http://127.0.0.1:18088/increment
+{"greeting": "Hello-from-Redis", "count": 1, "hostname": "4dd4fb99e6e6", "storage": "redis"}
+$ curl --max-time 5 -fsS -X POST http://127.0.0.1:18088/increment
+{"greeting": "Hello-from-Redis", "count": 2, "hostname": "4dd4fb99e6e6", "storage": "redis"}
+$ curl --max-time 5 -fsS -X POST http://127.0.0.1:18088/increment
+{"greeting": "Hello-from-Redis", "count": 3, "hostname": "4dd4fb99e6e6", "storage": "redis"}
+$ docker compose -p counter-eight down
+ Container counter-eight-app-1 Stopping
+ Container counter-eight-app-1 Stopped
+ Container counter-eight-app-1 Removing
+ Container counter-eight-app-1 Removed
+ Container counter-eight-redis-1 Stopping
+ Container counter-eight-redis-1 Stopped
+ Container counter-eight-redis-1 Removing
+ Container counter-eight-redis-1 Removed
+ Network counter-eight_default Removing
+ Network counter-eight_default Removed
+$ docker compose -p counter-eight up -d --wait --wait-timeout 60
+ Network counter-eight_default Creating
+ Network counter-eight_default Creating
+ Network counter-eight_default Created
+ Network counter-eight_default Created
+ Container counter-eight-redis-1 Creating
+ Container counter-eight-redis-1 Created
+ Container counter-eight-app-1 Creating
+ Container counter-eight-app-1 Created
+ Container counter-eight-redis-1 Starting
+ Container counter-eight-redis-1 Started
+ Container counter-eight-redis-1 Waiting
+ Container counter-eight-redis-1 Healthy
+ Container counter-eight-app-1 Starting
+ Container counter-eight-app-1 Started
+ Container counter-eight-redis-1 Waiting
+ Container counter-eight-app-1 Waiting
+ Container counter-eight-redis-1 Healthy
+ Container counter-eight-app-1 Healthy
+$ curl --max-time 5 -fsS http://127.0.0.1:18088/
+{"greeting": "Hello-from-Redis", "count": 3, "hostname": "94a3bda8baa9", "storage": "redis"}
+$ docker compose -p counter-eight stop redis
+ Container counter-eight-redis-1 Stopping
+ Container counter-eight-redis-1 Stopped
+$ curl --max-time 5 -sS -X GET -w HTTP:%{http_code} http://127.0.0.1:18088/healthz
+{"status": "alive"} HTTP:200
+$ curl --max-time 5 -sS -X GET -w HTTP:%{http_code} http://127.0.0.1:18088/readyz
+{"error": "storage_unavailable"} HTTP:503
+$ curl --max-time 5 -sS -X POST -w HTTP:%{http_code} http://127.0.0.1:18088/increment
+{"error": "storage_unavailable"} HTTP:503
+$ docker compose -p counter-eight start --wait --wait-timeout 60 redis
+ Container counter-eight-redis-1 Starting
+ Container counter-eight-redis-1 Started
+ Container counter-eight-redis-1 Waiting
+ Container counter-eight-redis-1 Healthy
+$ curl --max-time 5 -fsS http://127.0.0.1:18088/
+{"greeting": "Hello-from-Redis", "count": 3, "hostname": "94a3bda8baa9", "storage": "redis"}
+$ curl --max-time 5 -fsS -X POST http://127.0.0.1:18088/increment
+{"greeting": "Hello-from-Redis", "count": 4, "hostname": "94a3bda8baa9", "storage": "redis"}
+App ID stayed 94a3bda8baa949ac283835d222f5a80f6b6204338d3982edfd90fac70f128797; StartedAt stayed 2026-11-22T13:37:53.448462195Z
+$ docker compose -p counter-eight ps
+NAME                    IMAGE               COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+counter-eight-app-1     counter-eight-app   "python app.py"          app       27 seconds ago   Up 20 seconds (healthy)   127.0.0.1:18088->8000/tcp
+counter-eight-redis-1   redis:7.4-alpine    "docker-entrypoint.s…"   redis     27 seconds ago   Up 6 seconds (healthy)    6379/tcp
+$ docker compose -p counter-eight logs --no-color --tail 30
+app-1    | 2026-11-22 13:37:53,889 listening port=8000 storage=redis
+app-1    | 2026-11-22 13:37:58,816 http 127.0.0.1 "GET /readyz HTTP/1.1" 200 -
+app-1    | 2026-11-22 13:37:59,161 http 172.18.0.1 "GET / HTTP/1.1" 200 -
+app-1    | 2026-11-22 13:37:59,852 http 172.18.0.1 "GET /healthz HTTP/1.1" 200 -
+redis-1  | 1:M 22 Nov 2026 13:37:47.874 * RDB is base AOF
+redis-1  | 1:M 22 Nov 2026 13:37:47.874 * Done loading RDB, keys loaded: 0, keys expired: 0.
+redis-1  | 1:M 22 Nov 2026 13:37:47.874 * DB loaded from base file appendonly.aof.1.base.rdb: 0.000 seconds
+redis-1  | 1:M 22 Nov 2026 13:37:47.874 * DB loaded from incr file appendonly.aof.1.incr.aof: 0.000 seconds
+redis-1  | 1:M 22 Nov 2026 13:37:47.874 * DB loaded from append only file: 0.000 seconds
+app-1    | 2026-11-22 13:38:03,909 storage_unavailable: ConnectionError
+app-1    | 2026-11-22 13:38:03,909 http 172.18.0.1 "GET /readyz HTTP/1.1" 503 -
+app-1    | 2026-11-22 13:38:04,943 storage_unavailable: ConnectionError
+app-1    | 2026-11-22 13:38:04,943 http 127.0.0.1 "GET /readyz HTTP/1.1" 503 -
+app-1    | 2026-11-22 13:38:07,942 storage_unavailable: ConnectionError
+redis-1  | 1:M 22 Nov 2026 13:37:47.874 * Opening AOF incr file appendonly.aof.1.incr.aof on server start
+redis-1  | 1:M 22 Nov 2026 13:37:47.874 * Ready to accept connections tcp
+redis-1  | 1:signal-handler (1795354679) Received SIGTERM scheduling shutdown...
+redis-1  | 1:M 22 Nov 2026 13:37:59.567 * User requested shutdown...
+redis-1  | 1:M 22 Nov 2026 13:37:59.567 * Calling fsync() on the AOF file.
+redis-1  | 1:M 22 Nov 2026 13:37:59.567 * Saving the final RDB snapshot before exiting.
+redis-1  | 1:M 22 Nov 2026 13:37:59.572 * DB saved on disk
+redis-1  | 1:M 22 Nov 2026 13:37:59.572 # Redis is now ready to exit, bye bye...
+redis-1  | 1:C 22 Nov 2026 13:38:08.247 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+redis-1  | 1:C 22 Nov 2026 13:38:08.247 * Redis version=7.4.12, bits=64, commit=00000000, modified=0, pid=1, just started
+redis-1  | 1:C 22 Nov 2026 13:38:08.247 * Configuration loaded
+redis-1  | 1:M 22 Nov 2026 13:38:08.247 * monotonic clock: POSIX clock_gettime
+redis-1  | 1:M 22 Nov 2026 13:38:08.248 * Running mode=standalone, port=6379.
+redis-1  | 1:M 22 Nov 2026 13:38:08.248 * Server initialized
+app-1    | 2026-11-22 13:38:07,942 http 172.18.0.1 "POST /increment HTTP/1.1" 503 -
+redis-1  | 1:M 22 Nov 2026 13:38:08.248 * Reading RDB base file on AOF loading...
+redis-1  | 1:M 22 Nov 2026 13:38:08.248 * Loading RDB produced by version 7.4.12
+app-1    | 2026-11-22 13:38:11,093 storage_unavailable: ConnectionError
+app-1    | 2026-11-22 13:38:11,094 http 127.0.0.1 "GET /readyz HTTP/1.1" 503 -
+app-1    | 2026-11-22 13:38:13,244 http 127.0.0.1 "GET /readyz HTTP/1.1" 200 -
+app-1    | 2026-11-22 13:38:13,796 http 172.18.0.1 "GET / HTTP/1.1" 200 -
+redis-1  | 1:M 22 Nov 2026 13:38:08.248 * RDB age 37 seconds
+app-1    | 2026-11-22 13:38:13,838 http 172.18.0.1 "POST /increment HTTP/1.1" 200 -
+redis-1  | 1:M 22 Nov 2026 13:38:08.248 * RDB memory usage when created 0.90 Mb
+redis-1  | 1:M 22 Nov 2026 13:38:08.248 * RDB is base AOF
+redis-1  | 1:M 22 Nov 2026 13:38:08.248 * Done loading RDB, keys loaded: 0, keys expired: 0.
+redis-1  | 1:M 22 Nov 2026 13:38:08.248 * DB loaded from base file appendonly.aof.1.base.rdb: 0.000 seconds
+redis-1  | 1:M 22 Nov 2026 13:38:08.248 * DB loaded from incr file appendonly.aof.1.incr.aof: 0.000 seconds
+redis-1  | 1:M 22 Nov 2026 13:38:08.248 * DB loaded from append only file: 0.000 seconds
+redis-1  | 1:M 22 Nov 2026 13:38:08.248 * Opening AOF incr file appendonly.aof.1.incr.aof on server start
+redis-1  | 1:M 22 Nov 2026 13:38:08.248 * Ready to accept connections tcp
+Проверки завершены. Удаляется только учебный проект counter-eight.
+$ docker compose -p counter-eight down -v --rmi local
+ Container counter-eight-app-1 Stopping
+ Container counter-eight-app-1 Stopped
+ Container counter-eight-app-1 Removing
+ Container counter-eight-app-1 Removed
+ Container counter-eight-redis-1 Stopping
+ Container counter-eight-redis-1 Stopped
+ Container counter-eight-redis-1 Removing
+ Container counter-eight-redis-1 Removed
+ Image counter-eight-app:latest Removing
+ Volume counter-eight_counter Removing
+ Network counter-eight_default Removing
+ Volume counter-eight_counter Removed
+ Image counter-eight-app:latest Removed
+ Network counter-eight_default Removed
